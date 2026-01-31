@@ -1,5 +1,5 @@
 import { io } from 'socket.io-client';
 
-const URL = import.meta.env.VITE_SERVER_URL || 'http://localhost:3001';
+const URL = 'https://collaborative-canvas-server-86x3.onrender.com' || 'http://localhost:3001';
 
 export const socket = io(URL);
