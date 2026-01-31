@@ -1,0 +1,229 @@
+:root {
+  --primary-violet: #8b5cf6;
+  --deep-violet: #5b21b6;
+  --primary-rose: #ec4899;
+  --soft-rose: #fce7f3;
+  --bg-gradient: linear-gradient(135deg, #fdf4ff 0%, #fae8ff 100%);
+  --glass-bg: rgba(255, 255, 255, 0.7);
+  --glass-border: rgba(255, 255, 255, 0.8);
+  --shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  background: var(--bg-gradient);
+  color: #333;
+  overflow: hidden;
+}
+
+/* --- Layout Structure --- */
+.app-container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  width: 100vw;
+  position: relative;
+}
+
+/* --- Top Navbar --- */
+.navbar {
+  height: 60px;
+  flex-shrink: 0; /* Don't shrink */
+  display: flex;
+  align-items: center;
+  justify-content: space-between; /* Changed to space-between for balance */
+  padding: 0 24px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--glass-border);
+  z-index: 100;
+}
+
+.logo {
+  font-size: 1.25rem;
+  font-weight: 700;
+  background: linear-gradient(to right, var(--primary-violet), var(--primary-rose));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* --- Side User Panel --- */
+.users-panel {
+  position: fixed;
+  top: 80px;
+  right: 20px;
+  width: 220px;
+  max-height: calc(100vh - 180px);
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  padding: 15px;
+  box-shadow: var(--shadow);
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.users-panel-header {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--deep-violet);
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(0,0,0,0.05);
+  display: flex;
+  justify-content: space-between;
+}
+
+.users-list-scroll {
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-right: 5px;
+}
+
+.user-tag {
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+}
+
+.user-tag.me {
+  background: linear-gradient(135deg, var(--primary-violet), var(--deep-violet));
+  color: white;
+}
+
+.user-tag.other {
+  background: rgba(255, 255, 255, 0.8);
+  color: #4b5563;
+  border: 1px solid white;
+}
+
+/* --- Canvas Area (The Fix) --- */
+.canvas-container {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  /* Prevent taskbar overlap */
+  padding-bottom: 80px; 
+  /* Prevent sidebar overlap on large screens */
+  padding-right: 260px; 
+}
+
+.canvas-wrapper {
+  position: relative;
+  background: white;
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  /* Sizing Logic */
+  width: 800px;
+  max-width: 95%;
+  aspect-ratio: 4/3;
+  /* Ensure it doesn't get taller than the screen */
+  max-height: calc(100vh - 160px); 
+}
+
+.canvas-board {
+  width: 100%;
+  height: 100%;
+  border-radius: 12px;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+/* --- Bottom Taskbar --- */
+.taskbar {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  /* Center logically on screen, but shift left if sidebar is present to center visually */
+  transform: translateX(calc(-50% - 120px)); 
+  display: flex;
+  gap: 16px;
+  padding: 10px 20px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--glass-border);
+  border-radius: 24px;
+  box-shadow: var(--shadow);
+  z-index: 100;
+}
+
+.tool-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px;
+  border-right: 1px solid rgba(0,0,0,0.1);
+}
+.tool-group:last-child { border-right: none; }
+
+.tool-group label {
+  font-size: 0.75rem; font-weight: 600; color: #666; display: none;
+}
+
+/* --- Buttons --- */
+button {
+  border: none; background: transparent; padding: 8px 12px;
+  border-radius: 8px; cursor: pointer; color: #4b5563;
+  font-weight: 600; display: flex; align-items: center; gap: 5px;
+  transition: all 0.2s;
+}
+button:hover { background: var(--soft-rose); color: var(--primary-rose); }
+button.active { background: var(--primary-rose); color: white; }
+
+input[type="color"] { border: none; width: 32px; height: 32px; cursor: pointer; background: none; }
+input[type="range"] { width: 100px; accent-color: var(--primary-violet); }
+
+/* --- Join Screen --- */
+.join-wrapper {
+  position: relative; height: 100vh; width: 100vw;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--bg-gradient); overflow: hidden;
+}
+
+.blob { position: absolute; border-radius: 50%; filter: blur(60px); opacity: 0.6; animation: float 10s infinite; }
+.blob-1 { width: 300px; height: 300px; bg: var(--primary-violet); top: -50px; left: -50px; }
+.blob-2 { width: 400px; height: 400px; bg: var(--primary-rose); bottom: -100px; right: -100px; }
+@keyframes float { 0%,100%{transform:translate(0,0)} 50%{transform:translate(20px,-20px)} }
+
+.join-card {
+  z-index: 10; background: rgba(255,255,255,0.65); backdrop-filter: blur(20px);
+  padding: 40px 50px; border-radius: 24px; border: 1px solid white;
+  display: flex; flex-direction: column; align-items: center; gap: 20px;
+}
+.join-input { width: 100%; padding: 14px; border-radius: 12px; border: 2px solid transparent; outline: none; }
+.join-input:focus { border-color: var(--primary-violet); }
+.join-btn { width: 100%; padding: 14px; background: var(--primary-violet); color: white; border-radius: 12px; }
+
+
+/* --- RESPONSIVE FIXES --- */
+@media (min-width: 1024px) {
+  .tool-group label { display: block; }
+}
+
+@media (max-width: 1024px) {
+  /* On tablets, remove the right padding and center everything */
+  .canvas-container { padding-right: 0; }
+  .taskbar { transform: translateX(-50%); }
+  
+  /* Hide sidebar or make it overlay */
+  .users-panel { display: none; } 
+  /* Optional: You could make a hamburger menu to show it */
+}
+
+@media (max-width: 600px) {
+  .taskbar { width: 90%; bottom: 10px; flex-wrap: wrap; justify-content: center; }
+  .tool-group { border: none; }
+}
