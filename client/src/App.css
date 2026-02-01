@@ -267,6 +267,7 @@ input[type="range"] { width: 100px; accent-color: var(--primary-violet); }
   border: 2px solid transparent; 
   outline: none; 
   background-color: #fae8ff;
+  color: black;
 }
 
 .join-input:focus { 
