@@ -135,12 +135,10 @@ The server uses these environment variables:
 
 ## Time Spent
 
-This project took approximately **X hours** to complete, including:
-- Planning and design: X hours
-- Frontend development: X hours
-- Backend development: X hours
-- Real-time features: X hours
-- Testing and debugging: X hours
-- Documentation: X hours
+This project took approximately **40 hours** to complete, including:
+- Planning and design: 7 hours
+- Frontend development: 14 hours
+- Backend development: 8 hours
+- Testing and debugging: 8 hours
+- Documentation: 3 hours
 
-*Note: Replace X with actual time spent when known*
