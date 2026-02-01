@@ -1,18 +1,20 @@
-// server/rooms.js
-const users = {};
+const users = {}; 
 
+// Add a new user to the room
 const addUser = (socketId, name) => {
-    users[socketId] = name;
-    return name;
+    users[socketId] = name;  
+    return name;  
 };
 
+// Remove a user when they leave
 const removeUser = (socketId) => {
-    const name = users[socketId];
-    delete users[socketId];
-    return name; // Return name so we can log who left
+    const name = users[socketId];  
+    delete users[socketId];  
+    return name;  
 };
 
-const getUser = (socketId) => users[socketId];
+// Get a user's name by their socket ID
+const getUser = (socketId) => users[socketId]; 
 
 module.exports = {
     addUser,

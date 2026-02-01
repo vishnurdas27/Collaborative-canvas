@@ -1,23 +1,24 @@
-import { drawLine } from './canvas'
-import { socket } from './websocket'; // Make sure websocket.js exports 'socket'
-import './App.css'
-import { useRef, useState, useEffect } from 'react'
+import { drawLine } from './canvas';
+import { socket } from './websocket'; 
+import './App.css';
+import { useRef, useState, useEffect } from 'react';
+import { MousePointer2 } from 'lucide-react';
 
 function App() {
-  const canvasRef = useRef(null)
-  const [mouseDown, setMouseDown] = useState(false)
-  const [color, setColor] = useState('#000000')
-  const [brushSize, setBrushSize] = useState(5)
+  const canvasRef = useRef(null)  
+  const [mouseDown, setMouseDown] = useState(false) 
+  const [color, setColor] = useState('#000000')  
+  const [brushSize, setBrushSize] = useState(5) 
   const [tool, setTool] = useState('brush')
   const [cursors, setCursors] = useState({})
   const [userName, setUserName] = useState('')
   const [joined, setJoined] = useState(false)
   
-  const [canvasRect, setCanvasRect] = useState({left: 0, top: 0})
-  const prevPoint = useRef(null)
-  const currentStrokeId = useRef(null)
+  const [canvasRect, setCanvasRect] = useState({left: 0, top: 0}) 
+  const prevPoint = useRef(null)  
+  const currentStrokeId = useRef(null)  
 
-  // 1. Window Resize Handling
+  // Keep track of canvas position when window resizes or scrolls
   useEffect(() => {
     const updateRect = () => {
       if (canvasRef.current) {
@@ -33,7 +34,7 @@ function App() {
     };
   }, [joined]);
 
-  // 2. Socket Logic
+  // Sets up drawing and cursor updates from the server
   useEffect(() => {
     if (!joined || !canvasRef.current) return;
     const getContext = () => canvasRef.current?.getContext('2d');
@@ -81,7 +82,6 @@ function App() {
     }
   }, [joined]);
 
-  // 3. Drawing Logic
   const computePointInCanvas = (e) => {
     const canvas = canvasRef.current;
     if(!canvas) return null;
@@ -94,26 +94,28 @@ function App() {
     };
   }
 
+  // User started drawing - record the starting point
   const onMouseDown = (e) => {
     setMouseDown(true);
     const point = computePointInCanvas(e);
     prevPoint.current = point;
-    currentStrokeId.current = Date.now().toString();
+    currentStrokeId.current = Date.now().toString();  
   }
 
+  // User is moving the mouse
   const onMouseMove = (e) => {
     const currentPoint = computePointInCanvas(e);
     if (!currentPoint) return;
-    
+
     socket.emit('cursor-move', currentPoint);
 
-    if (!mouseDown) return;
+    if (!mouseDown) return;  
     
     const ctx = canvasRef.current?.getContext('2d');
     if (!ctx) return;
 
     const isEraser = tool === 'eraser';
-    const strokeColor = isEraser ? '#FFFFFF' : color;
+    const strokeColor = isEraser ? '#FFFFFF' : color;  
 
     drawLine({ ctx, currentPoint, prevPoint: prevPoint.current, color: strokeColor, width: brushSize, isEraser });
     
@@ -127,13 +129,16 @@ function App() {
     });
     
     prevPoint.current = currentPoint;
+    prevPoint.current = currentPoint;
   }
 
+  // User stopped drawing
   const onMouseUp = () => {
     setMouseDown(false);
     prevPoint.current = null;
   }
 
+  // Clear the entire canvas and tell everyone else to do the same
   const clearCanvas = () => {
     const canvas = canvasRef.current;
     if(canvas) {
@@ -143,21 +148,20 @@ function App() {
     }
   }
 
-  // --- RENDER ---
+  //welcome screen
   if (!joined) {
     return (
       <div className='join-wrapper'>
-        <div className="blob blob-1"></div>
+        <div className="blob blob-1"></div>  
         <div className="blob blob-2"></div>
         <div className='join-card'>
-          <div className="join-icon">🎨</div>
+          <div className="join-icon">🎨</div> 
           <h1 className="join-title">Collaborative Canvas</h1>
-          <p className="join-subtitle">Join the creative session.</p>
           <input 
             className="join-input" type='text' value={userName} 
             onChange={(e) => setUserName(e.target.value)} 
             placeholder='Enter your nickname...' autoFocus
-            onKeyPress={(e) => { if (e.key === 'Enter' && userName.trim()) { socket.emit('join', userName.trim()); setJoined(true); }}}
+            onKeyDown={(e) => { if (e.key === 'Enter' && userName.trim()) { socket.emit('join', userName.trim()); setJoined(true); }}}
           />
           <button className="join-btn" onClick={() => { if (userName.trim()) { socket.emit('join', userName.trim()); setJoined(true); }}}>
             Start Drawing 🚀
@@ -167,25 +171,25 @@ function App() {
     )
   }
 
+  // Main drawing interface 
   return (
     <div className='app-container'>
-      
-      {/* Top Bar */}
+      {/* Navbar */}
       <nav className="navbar">
         <div className="logo">Collaborative Canvas</div>
       </nav>
 
-      {/* Side User Panel */}
+      {/* Online Box */}
       <div className="users-panel">
         <div className="users-panel-header">
           <span>👥 Online</span>
           <span style={{background:'#e0e7ff', padding:'2px 6px', borderRadius:'6px', fontSize:'0.75rem'}}>
-             {Object.keys(cursors).length + 1}
+             {Object.keys(cursors).length + 1}  
           </span>
         </div>
         <div className="users-list-scroll">
-          <div className="user-tag me"><span>👤</span> {userName} (You)</div>
-          {Object.keys(cursors).map(userId => (
+          <div className="user-tag me"><span>👤</span> {userName} (You)</div>  
+          {Object.keys(cursors).map(userId => (  
              <div key={userId} className="user-tag other">
                <span style={{color: '#10b981'}}>●</span> {cursors[userId].name}
              </div>
@@ -193,30 +197,41 @@ function App() {
         </div>
       </div>
 
-      {/* Main Canvas */}
+      {/* The main drawing area */}
       <div className="canvas-container">
         <div className="canvas-wrapper">
           {Object.keys(cursors).map(userId => {
              const c = cursors[userId];
              if(!c.pos) return null;
-             // Simple mapping: Internal Canvas Coords -> CSS Coords
-             // IMPORTANT: This works if canvas-wrapper width matches internal width ratio.
-             // For perfect resizing, we might need % based logic, but px is safer for the assignment.
              return (
                <div key={userId} style={{
-                 position: 'absolute', left: c.pos.x, top: c.pos.y,
-                 pointerEvents: 'none', zIndex: 10,
-                 transform: 'translate(-2px, -2px)'
-               }}>
-                 <svg width="24" height="24" viewBox="0 0 24 24" fill={color} stroke="white" strokeWidth="2">
-                   <path d="M5.5 3.21l10.8 5.4c1.2.6 1.2 2.3 0 2.9l-4.5 2.3 2.3 4.5c.6 1.2-1.1 2.9-2.3 2.3l-2.3-4.5-5.4 10.8C3.4 27.5 1.5 26.6 2 25.2L5.5 3.21z"/>
-                 </svg>
-                 <span style={{background:'#8b5cf6', color:'white', padding:'2px 6px', borderRadius:'4px', fontSize:'10px'}}>
-                   {c.name}
-                 </span>
-               </div>
+                  position: 'absolute',
+                  left: c.pos.x, 
+                  top: c.pos.y,
+                  pointerEvents: 'none',
+                  zIndex: 10,
+                  transform: 'translate(-2px, -2px)' 
+                }}>
+                  <MousePointer2 
+                    fill={color}      
+                    color="white"       
+                    size={20}           
+                    strokeWidth={2}     
+                  />
+                  <span style={{
+                    backgroundColor: '#8b5cf6', 
+                    color: 'white', 
+                    padding: '2px 6px', 
+                    borderRadius: '4px', 
+                    fontSize: '10px',
+                    marginLeft: '12px' 
+                  }}>
+                    {c.name}
+                  </span>
+                </div>
              )
           })}
+  
           <canvas
             ref={canvasRef}
             width={800} height={600}
@@ -227,20 +242,23 @@ function App() {
         </div>
       </div>
 
-      {/* Taskbar */}
+      {/* Bottom toolbar with drawing tools */}
       <div className='taskbar'>
         <div className='tool-group'>
           <button className={tool === 'brush' ? 'active' : ''} onClick={() => setTool('brush')}>🖌️ Brush</button>
           <button className={tool === 'eraser' ? 'active' : ''} onClick={() => setTool('eraser')}>🧼 Eraser</button>
         </div>
+
         <div className='tool-group'>
           <label>Color</label>
           <input type='color' value={color} onChange={(e) => setColor(e.target.value)} disabled={tool === 'eraser'}/>
           <label style={{marginLeft:'10px'}}>Size</label>
           <input type='range' min='1' max='20' value={brushSize} onChange={(e) => setBrushSize(Number(e.target.value))}/>
         </div>
+
         <div className='tool-group'>
           <button onClick={() => socket.emit("undo")}>↩ Undo</button>
+          <button onClick={() => socket.emit("redo")}>↪ Redo</button>
           <button onClick={clearCanvas} style={{color: '#ec4899'}}>🗑️ Clear</button>
         </div>
       </div>
